@@ -1,6 +1,8 @@
 package br.com.dio.dao;
 
 import br.com.dio.model.Board;
+import br.com.dio.model.Card;
+import br.com.dio.model.ColumnEntity;
 import br.com.dio.util.HibernateUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
@@ -46,19 +48,33 @@ public class BoardDAO {
         }
     }
 
-    public void delete(Board board) {
+    public void deleteById(Long boardId) {
         EntityManager em = HibernateUtil.getEntityManager();
         EntityTransaction transaction = null;
         try {
             transaction = em.getTransaction();
             transaction.begin();
-            if (!em.contains(board)) {
-                board = em.merge(board);
+
+            Board board = em.find(Board.class, boardId);
+            if (board != null) {
+                // Passo 1: Dentro da mesma transação, deleta manualmente os CardMovements
+                // para quebrar o ciclo de dependência que causa o erro.
+                for (ColumnEntity column : board.getColumns()) {
+                    for (Card card : column.getCards()) {
+                        em.createQuery("DELETE FROM CardMovement cm WHERE cm.card.id = :cardId")
+                                .setParameter("cardId", card.getId())
+                                .executeUpdate();
+                    }
+                }
+
+                // Passo 2: Agora, remove o board. A exclusão em cascata cuidará de
+                // colunas, cards e blocks sem conflitos.
+                em.remove(board);
             }
-            em.remove(board);
+
             transaction.commit();
         } catch (Exception e) {
-            if (transaction != null) {
+            if (transaction != null && transaction.isActive()) {
                 transaction.rollback();
             }
             e.printStackTrace();
