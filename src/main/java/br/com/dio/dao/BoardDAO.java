@@ -58,15 +58,15 @@ public class BoardDAO {
             Board board = em.find(Board.class, boardId);
             if (board != null) {
                 for (ColumnEntity column : board.getColumns()) {
-                    for (Card card : column.getCards()) {
-                        em.createQuery("DELETE FROM CardMovement cm WHERE cm.card.id = :cardId")
-                                .setParameter("cardId", card.getId())
-                                .executeUpdate();
+                    List<Card> cardsToRemove = new java.util.ArrayList<>(column.getCards());
+                    for (Card card : cardsToRemove) {
+                        card.getMovements().clear();
+                        card.getBlocks().clear();
+                        em.remove(card);
                     }
                 }
                 em.remove(board);
             }
-
             transaction.commit();
         } catch (Exception e) {
             if (transaction != null && transaction.isActive()) {
