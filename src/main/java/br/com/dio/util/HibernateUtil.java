@@ -16,6 +16,8 @@ public class HibernateUtil {
         }
     }
 
+    public static void init() {}
+
     public static EntityManager getEntityManager() {
         return entityManagerFactory.createEntityManager();
     }
