@@ -6,11 +6,11 @@
     <persistence-unit name="task-board-pu" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
-        <class>Board</class>
-        <class>ColumnEntity</class>
-        <class>Card</class>
-        <class>Block</class>
-        <class>CardMovement</class>
+        <class>br.com.dio.model.Board</class>
+        <class>br.com.dio.model.ColumnEntity</class>
+        <class>br.com.dio.model.Card</class>
+        <class>br.com.dio.model.Block</class>
+        <class>br.com.dio.model.CardMovement</class>
 
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
