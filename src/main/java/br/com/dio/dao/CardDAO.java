@@ -54,25 +54,4 @@ public class CardDAO {
             em.close();
         }
     }
-
-    public void deleteById(Long cardId) {
-        EntityManager em = HibernateUtil.getEntityManager();
-        EntityTransaction transaction = null;
-        try {
-            transaction = em.getTransaction();
-            transaction.begin();
-            Card card = em.find(Card.class, cardId);
-            if (card != null) {
-                em.remove(card);
-            }
-            transaction.commit();
-        } catch (Exception e) {
-            if (transaction != null && transaction.isActive()) {
-                transaction.rollback();
-            }
-            e.printStackTrace();
-        } finally {
-            em.close();
-        }
-    }
 }

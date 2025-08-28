@@ -43,14 +43,4 @@ public class ColumnDAO {
             em.close();
         }
     }
-
-    public Optional<ColumnEntity> findById(Long id) {
-        EntityManager em = HibernateUtil.getEntityManager();
-        try {
-            ColumnEntity column = em.find(ColumnEntity.class, id);
-            return Optional.ofNullable(column);
-        } finally {
-            em.close();
-        }
-    }
 }

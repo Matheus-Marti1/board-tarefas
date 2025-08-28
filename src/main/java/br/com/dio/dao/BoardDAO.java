@@ -57,8 +57,6 @@ public class BoardDAO {
 
             Board board = em.find(Board.class, boardId);
             if (board != null) {
-                // Passo 1: Dentro da mesma transação, deleta manualmente os CardMovements
-                // para quebrar o ciclo de dependência que causa o erro.
                 for (ColumnEntity column : board.getColumns()) {
                     for (Card card : column.getCards()) {
                         em.createQuery("DELETE FROM CardMovement cm WHERE cm.card.id = :cardId")
@@ -66,9 +64,6 @@ public class BoardDAO {
                                 .executeUpdate();
                     }
                 }
-
-                // Passo 2: Agora, remove o board. A exclusão em cascata cuidará de
-                // colunas, cards e blocks sem conflitos.
                 em.remove(board);
             }
 
